@@ -64,8 +64,8 @@
     const flag = list.querySelector(".exrow__flag");
     const up = rows.filter((r) => r.dataset.end >= today).sort((a, b) => a.dataset.end.localeCompare(b.dataset.end));
     const past = rows.filter((r) => r.dataset.end < today).sort((a, b) => b.dataset.end.localeCompare(a.dataset.end));
-    up.concat(past).forEach((r) => list.appendChild(r));
-    rows.forEach((r) => r.classList.toggle("is-past", r.dataset.end < today));
+    up.forEach((r) => list.appendChild(r));
+    past.forEach((r) => r.remove());   // finished shows leave the front page
     if (flag) { if (up[0]) up[0].querySelector(".exrow__main").prepend(flag); else flag.remove(); }
   })();
 
