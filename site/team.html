@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Roboto+Slab:wght@300;400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/styles.css?v=100">
+<link rel="stylesheet" href="assets/css/styles.css?v=101">
 </head>
 <body>
 <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
@@ -128,11 +128,11 @@
 </section><section class="section section--dark globe-sec" id="global">
   <div class="hero__grid" aria-hidden="true" style="z-index:0"></div>
   <div class="container" style="position:relative;z-index:1">
-    <div class="sec-head" data-reveal><span class="eyebrow">Global Presence</span><h2>One Group, Across the Map</h2><p class="lead">Schmoll operates worldwide. Drag the globe to explore our Asia Pacific offices, group headquarters, and vendor network.</p></div>
+    <div class="sec-head" data-reveal><span class="eyebrow">Global Presence</span><h2>One Group, Across the Map</h2><p class="lead">Schmoll operates worldwide. Drag the globe to explore our Asia Pacific offices, the machine manufacturer in Germany, and our vendor network.</p></div>
     <div class="globe-wrap" data-reveal>
       <div class="globe-legend">
         <div class="globe-legend__item"><span class="globe-legend__dot globe-legend__dot--ap"></span><span class="globe-legend__t"><b>Schmoll Asia Pacific</b><span>8 offices · 7 countries</span></span></div>
-        <div class="globe-legend__item"><span class="globe-legend__dot globe-legend__dot--office"></span><span class="globe-legend__t"><b>Schmoll Offices</b><span>Germany HQ &amp; America</span></span></div>
+        <div class="globe-legend__item"><span class="globe-legend__dot globe-legend__dot--office"></span><span class="globe-legend__t"><b>Schmoll Worldwide</b><span>Machine manufacturer (Germany) &amp; America</span></span></div>
       </div>
       <div id="globeViz"></div>
     </div>
@@ -207,7 +207,7 @@
   var el=document.getElementById('globeViz');
   if(!el || typeof Globe==='undefined') return;
   // Every office is a permanent pin with its own contact link (China holds several).
-  // hq:true marks Schmoll Group offices (Germany HQ, America) — distinct marker from Asia Pacific.
+  // hq:true marks the machine manufacturer (Germany) and Schmoll America — distinct marker from Asia Pacific.
   var OFF=[
     {name:'Kunshan',lat:31.39,lng:120.98,iso:'CN',href:'contact.html#office-kunshan'},
     {name:'Dongguan',lat:23.02,lng:113.75,iso:'CN',href:'contact.html#office-china'},
@@ -217,7 +217,7 @@
     {name:'Bac Ninh',lat:21.18,lng:106.06,iso:'VN',href:'contact.html#office-vietnam'},
     {name:'Bangkok',lat:13.73,lng:100.52,iso:'TH',href:'contact.html#office-thailand'},
     {name:'Penang',lat:5.41,lng:100.33,iso:'MY',href:'contact.html#office-malaysia'},
-    {name:'Schmoll Maschinen · HQ',lat:50.05,lng:8.83,iso:'DE',href:'https://www.schmoll-maschinen.de',ext:true,hq:true},
+    {name:'Schmoll Maschinen · Machine manufacturer',lat:50.05,lng:8.83,iso:'DE',href:'https://www.schmoll-maschinen.de',ext:true,hq:true},
     {name:'Schmoll America',lat:41.88,lng:-87.63,iso:'US',href:'https://www.schmollamerica.com',ext:true,hq:true}
   ];
   function grpCode(i){ return i==='TW' ? 'CN' : i; }   // Taiwan grouped with China
