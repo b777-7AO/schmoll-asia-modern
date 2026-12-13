@@ -705,7 +705,7 @@ strong { color: var(--grey-900); font-weight: 700; }
 /* Asia Pacific office — solid red circle */
 .gpin__dot { position: absolute; left: 50%; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 0 10px 2px rgba(255,60,50,.85); transition: transform .18s var(--ease), background .18s var(--ease); }
 .gpin__hit:hover .gpin__dot { background: #fff; transform: scale(1.25); }
-/* Schmoll Group office (Germany HQ, America) — white diamond, clearly distinct */
+/* Machine manufacturer (Germany) and Schmoll America — white diamond, clearly distinct */
 .gpin--hq .gpin__dot { width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 2px; background: #fff; transform: rotate(45deg); box-shadow: 0 0 0 2.5px var(--red), 0 0 10px 2px rgba(255,255,255,.55); }
 .gpin--hq .gpin__hit:hover .gpin__dot { background: #fff; transform: rotate(45deg) scale(1.22); }
 .gpin__label { position: absolute; left: 50%; bottom: calc(50% + 16px); transform: translate(-50%, 6px); opacity: 0; visibility: hidden; transition: opacity .18s var(--ease), transform .18s var(--ease); background: #141414; color: #fff; border: 1px solid rgba(255,255,255,.2); font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; letter-spacing: .04em; padding: 5px 11px; border-radius: 3px; white-space: nowrap; box-shadow: 0 12px 26px rgba(0,0,0,.6); }
@@ -1358,3 +1358,47 @@ a.line:hover .line__v { color: var(--red); }
   .htl__media { height: 160px; }
 }
 @media (prefers-reduced-motion: reduce) { .htl__node::after, .htl-bar i { transition: none; } }
+
+/* ---- Machine comparison + FAQ (products page, 12.12.2026) ---- */
+.cmp-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.spec.cmp thead th { width: auto; background: var(--grey-900); color: #fff; border-bottom: 0; }
+.spec.cmp td:first-child { font-family: var(--font-display); font-weight: 600; white-space: nowrap; }
+.spec.cmp td:first-child a { color: var(--red); }
+.faq { margin-top: clamp(36px, 5vw, 64px); max-width: 900px; }
+.faq__h { margin-bottom: 14px; }
+.faq__item { border-bottom: 1px solid var(--line); }
+.faq__item summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 18px 0; font-family: var(--font-display); font-weight: 600; font-size: 1.06rem; min-height: 48px; }
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__item summary::after { content: ""; flex: none; width: 10px; height: 10px; border-right: 2px solid var(--red); border-bottom: 2px solid var(--red); transform: rotate(45deg); transition: transform .2s; margin-right: 6px; }
+.faq__item[open] summary::after { transform: rotate(225deg); }
+.faq__item p { padding: 0 0 20px; max-width: 72ch; line-height: 1.7; }
+@media (max-width: 700px) {
+  .spec.cmp thead { display: none; }
+  .spec.cmp, .spec.cmp tbody, .spec.cmp tr, .spec.cmp td { display: block; width: 100%; }
+  .spec.cmp tr { border-bottom: 1px solid var(--line); padding: 14px 0; }
+  .spec.cmp tr:last-child { border-bottom: 0; }
+  .spec.cmp td { border: 0; padding: 4px 16px; }
+  .spec.cmp td:not(:first-child)::before { content: attr(data-l); display: block; font-family: var(--font-mono); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--grey-500); margin-top: 6px; }
+  .spec.cmp td:first-child { font-size: 1.1rem; white-space: normal; }
+}
+
+/* ---- Phone pass (12.12.2026): swipeable brochures, larger tap targets, no text under 11 px, no zoom on form focus ---- */
+@media (max-width: 700px) {
+  .bro-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); padding-bottom: 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .bro-grid::-webkit-scrollbar { display: none; }
+  .bro-grid > .bro-item { flex: 0 0 78%; scroll-snap-align: center; }
+  .bro-grid > .bro-item[data-reveal] { opacity: 1; transform: none; }
+  #brochures ~ .pgrid { grid-template-columns: 1fr 1fr !important; }
+  .breadcrumb { align-items: center; }
+  .breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; }
+  .tlink { min-height: 44px; display: inline-flex; align-items: center; }
+  .office__row a { display: inline-block; padding: 10px 0; }
+  .exhibits__item { padding-block: 12px; }
+  .spec.cmp td a { display: inline-block; padding: 9px 0; }
+  .job__details summary { padding: 10px 0; }
+  .exrow__flag, .badge-soon, .pcard__cat, .pd-figure__tag, .tag, .bro-item__idx, .media-card__type, .scene-nav-info, .job dt { font-size: .7rem; }
+  .form input, .form select, .form textarea { font-size: 16px; }
+}
+@media (hover: none) and (max-width: 700px) {
+  .fam-row__next, .fam-row__prev { display: none; }
+}
