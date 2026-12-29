@@ -177,11 +177,11 @@ function sap_wechat_row($articles) {
   <style>.fam-panel--wx{flex-direction:row;align-items:center;gap:24px;flex-basis:clamp(320px,32vw,460px);background:var(--grey-200)}.fam-panel--wx img{width:148px;height:148px;flex:none;background:#fff}.fam-panel--wx .fam-panel__title{display:flex;flex-direction:column;gap:12px}@media(hover:hover){.fam-panel--wx{pointer-events:none}}@media(max-width:700px){.fam-panel--wx{flex-basis:100%;gap:18px;padding:22px 20px}.fam-panel--wx img{width:124px;height:124px}}</style>
   <div class="container"><h2 class="fam-row__h" data-i18n="foot.wechat">Our WeChat</h2></div>
   <div class="container fam-row__wrap">
-    <div class="fam-row__slider">' . $panels . '
+    <div class="fam-row__slider">
   <a class="fam-panel fam-panel--wx" href="' . esc_url(SAP_WECHAT_URL) . '" target="_blank" rel="noopener noreferrer">
     <img src="' . esc_url($qr) . '" alt="WeChat QR code of Schmoll Asia Pacific" width="148" height="148">
     <span class="fam-panel__title fam-panel__title--s">' . str_replace('"14"', '"26"', sap_feed_icon('wx')) . '<span data-i18n="li.follow">Follow Schmoll Asia Pacific</span></span>
-  </a></div>
+  </a>' . $panels . '</div>
     ' . $arrow('prev', 'Scroll left', 'M14 8H3M7 4L3 8l4 4') . '
     ' . $arrow('next', 'Scroll right', 'M2 8h11M9 4l4 4-4 4') . '
   </div>
