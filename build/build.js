@@ -372,7 +372,7 @@ const contactPage = banner('Contact', 'Contact Us', '<span>Contact</span>', 'ass
           <a class="line" href="mailto:sales@schmoll-asia.com"><span class="line__k" data-i18n="ct.l1">Sales and service</span><span class="line__v" translate="no">sales@schmoll-asia.com</span></a>
           <a class="line" href="mailto:career@schmoll-asia.com"><span class="line__k" data-i18n="nav.careers">Careers</span><span class="line__v" translate="no">career@schmoll-asia.com</span></a>
           <a class="line" href="https://www.linkedin.com/company/schmoll-asia-pacific" target="_blank" rel="noopener"><span class="line__k">LinkedIn</span><span class="line__v" translate="no">Schmoll Asia Pacific</span></a>
-          <div class="line line--qr"><span class="line__k" data-i18n="foot.wechat">Our WeChat</span><img src="assets/img/wechat-qr.png" alt="Schmoll Asia Pacific WeChat QR code" width="96" height="96" loading="lazy"></div>
+          <div class="line line--qr"><span class="line__k" data-i18n="foot.wechat">Our WeChat</span><img src="assets/wechat-official-qr.png" alt="Schmoll Asia Pacific WeChat QR code" width="96" height="96" loading="lazy"></div>
         </div>
       </div>
       <form class="form form--wide form--card" data-demo data-reveal data-delay="1">

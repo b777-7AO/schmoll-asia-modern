@@ -6,6 +6,7 @@
 if (!defined('ABSPATH')) exit;
 
 define('SAP_VER', '{{VERSION}}');
+require_once get_theme_file_path('media-feed.php');
 define('SAP_LANGS', 'zh-hk|zh|ko|ms|th|vi');
 
 /* ---------- setup ---------- */

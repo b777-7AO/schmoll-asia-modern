@@ -54,7 +54,12 @@ function postUrl(id) {
 
 async function main() {
   const deploy = process.argv.includes('--deploy');
-  const res = await fetch(FEED_URL, { headers: { 'User-Agent': UA, 'Accept-Language': 'en' } });
+  // right after waking up the Mac may not be online yet: try for about two minutes
+  let res;
+  for (let i = 0; ; i++) {
+    try { res = await fetch(FEED_URL, { headers: { 'User-Agent': UA, 'Accept-Language': 'en' } }); break; }
+    catch (e) { if (i >= 4) throw e; await new Promise(s => setTimeout(s, 30000)); }
+  }
   if (!res.ok) throw new Error('feed fetch failed: HTTP ' + res.status);
   const html = await res.text();
   if (/authwall|as_signup/.test(html.slice(0, 2000)) && !html.includes('urn:li:activity')) {
@@ -89,6 +94,9 @@ async function main() {
       .map(m => decode(m[1]))
       .filter(u => !/profile-displayphoto|company-logo|ghost/.test(u));
     const video = (art.match(/data-sources="([^"]+)"/) || [])[1];
+    // video posts carry their cover in data-poster-url
+    const poster = (art.match(/data-poster-url="(https:\/\/media\.licdn\.com\/[^"]+)"/) || [])[1];
+    if (!imgs.length && poster) imgs.push(decode(poster));
     posts.push({
       id: urn,
       url: ldByUrn[urn]?.url || postUrl(urn),
@@ -145,8 +153,10 @@ async function main() {
     run('git commit -m "Sync LinkedIn feed"');
     run('git push origin main');
     // refresh gh-pages from site/ (manual-deploy convention of this repo)
-    run('git branch -f gh-pages $(git subtree split -P site main 2>/dev/null | tail -1)');
-    run('git push -f origin gh-pages');
+    // pushed by commit id, so a worktree that has gh-pages checked out cannot block it
+    const split = execSync('git subtree split -P site main 2>/dev/null', { cwd: ROOT }).toString().trim().split('\n').pop();
+    if (!/^[0-9a-f]{40}$/.test(split)) throw new Error('subtree split gave no commit');
+    run(`git push -f origin ${split}:refs/heads/gh-pages`);
     console.log('deployed to gh-pages');
   } else if (deploy) {
     console.log('no changes — nothing to deploy');
