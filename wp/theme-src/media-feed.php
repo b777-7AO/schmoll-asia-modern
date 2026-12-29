@@ -6,7 +6,7 @@
  *           copies the pictures to uploads/sap-feed and stores the list. If nothing has been stored yet, or a read fails,
  *           the page keeps what it had: first the last good list, then the rows baked into the page itself.
  * WeChat:   article links come from Appearance > Media feed (paste a link) and from site/assets/data/wechat.json
- *           (weekly job build/media-weekly.js). The row shows the genuine follow code and, once there are any, the articles.
+ *           (weekly job build/media-weekly.js, or build/media-weekly.js --add <link>). The row shows the genuine follow code and, once there are any, the articles.
  */
 if (!defined('ABSPATH')) exit;
 
@@ -78,25 +78,30 @@ function sap_wechat_url($url) {
 
 /** Reads title, account and cover from the article itself. */
 function sap_wechat_read($url) {
-    $r = wp_remote_get($url, array('timeout' => 15, 'limit_response_size' => 6 * MB_IN_BYTES,
+    $r = wp_remote_get($url, array('timeout' => 25, 'limit_response_size' => MB_IN_BYTES,
         'user-agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15'));
-    if (is_wp_error($r) || wp_remote_retrieve_response_code($r) !== 200) return array();
+    if (is_wp_error($r)) return array('why' => $r->get_error_message());
+    if (wp_remote_retrieve_response_code($r) !== 200) return array('why' => 'WeChat answered ' . wp_remote_retrieve_response_code($r));
     $h = wp_remote_retrieve_body($r);
     $meta = function ($k) use ($h) {
         return preg_match('#<meta\s+property="' . preg_quote($k, '#') . '"\s+content="([^"]*)"#', $h, $m) ? html_entity_decode($m[1], ENT_QUOTES, 'UTF-8') : '';
     };
     $account = preg_match('#id="js_name"[^>]*>\s*([^<]+?)\s*<#u', $h, $m) ? html_entity_decode($m[1], ENT_QUOTES, 'UTF-8') : '';
-    return array('title' => sap_feed_title($meta('og:title')), 'cover' => $meta('og:image'), 'account' => sap_feed_title($account));
+    return array('title' => sap_feed_title($meta('og:title')), 'cover' => $meta('og:image'), 'account' => sap_feed_title($account), 'why' => 'no title in the page (' . strlen($h) . ' bytes' . (strpos($h, '环境异常') !== false ? ', WeChat asks for a visitor check' : '') . ')');
 }
 
-function sap_wechat_entry($url, $title = '', $cover = '') {
-    $info = sap_wechat_read($url);
+/** $image: picture already in the repository (weekly job) or in this site's own uploads (added by hand).
+ *  WeChat shows this server a visitor check, so title and cover normally come from the weekly job or the form. */
+function sap_wechat_entry($url, $title = '', $cover = '', $image = '') {
+    $info = sap_feed_title($title) === '' ? sap_wechat_read($url) : array();
     if (!empty($info['title'])) $title = $info['title'];
     if (!empty($info['cover'])) $cover = $info['cover'];
     if (sap_feed_title($title) === '') return array();
     $img = '';
+    if (preg_match('#^assets/img/wechat/[\w.-]+$#', $image)) $img = sap_feed_store_image(sap_feed_get($image), 'wechat-' . md5($url));
+    elseif (preg_match('#^(?:https://(?:www\.)?schmoll-asia\.com)?(/wp-content/uploads/[\w./%-]+\.(?:jpe?g|png|webp))$#i', $image, $m)) $img = $m[1];
     $host = (string) wp_parse_url($cover, PHP_URL_HOST);
-    if (preg_match('/(^|\.)qpic\.cn$/', $host)) {
+    if ($img === '' && preg_match('/(^|\.)qpic\.cn$/', $host)) {
         $r = wp_remote_get(set_url_scheme($cover, 'https'), array('timeout' => 15, 'limit_response_size' => 6 * MB_IN_BYTES));
         if (!is_wp_error($r) && wp_remote_retrieve_response_code($r) === 200) $img = sap_feed_store_image(wp_remote_retrieve_body($r), 'wechat-' . md5($url));
     }
@@ -113,7 +118,7 @@ function sap_feed_sync_wechat() {
     foreach (array_slice($d['articles'], 0, 12) as $a) {
         $url = sap_wechat_url(isset($a['url']) ? $a['url'] : '');
         if ($url === '' || in_array($url, $known, true)) continue;
-        $e = sap_wechat_entry($url, isset($a['title']) ? $a['title'] : '', isset($a['cover']) ? $a['cover'] : '');
+        $e = sap_wechat_entry($url, isset($a['title']) ? $a['title'] : '', isset($a['cover']) ? $a['cover'] : '', isset($a['image']) ? (string) $a['image'] : '');
         if ($e) $new[] = $e;
     }
     if ($new) update_option('sap_feed_wechat', array_slice(array_merge($new, $list), 0, 30), false);
@@ -223,11 +228,10 @@ function sap_feed_admin() {
         $url = sap_wechat_url(isset($_POST['sap_url']) ? wp_unslash($_POST['sap_url']) : '');
         if ($do === 'refresh') $note = implode(' | ', sap_feed_sync());
         elseif ($url === '') $note = 'This is not a WeChat article link. It has to start with https://mp.weixin.qq.com/s';
-        elseif ($do === 'check') { $i = sap_wechat_read($url); $note = empty($i['title']) ? 'The article could not be read.' : 'Readable: "' . $i['title'] . '", account ' . $i['account'] . ', cover ' . ($i['cover'] ? 'found' : 'missing') . '. Nothing was saved.'; }
         elseif ($do === 'add') {
             if (in_array($url, wp_list_pluck($list, 'url'), true)) $note = 'This article is already in the list.';
             else {
-                $e = sap_wechat_entry($url, isset($_POST['sap_title']) ? sanitize_text_field(wp_unslash($_POST['sap_title'])) : '');
+                $e = sap_wechat_entry($url, isset($_POST['sap_title']) ? sanitize_text_field(wp_unslash($_POST['sap_title'])) : '', '', isset($_POST['sap_image']) ? trim(wp_unslash($_POST['sap_image'])) : '');
                 if (!$e) $note = 'WeChat did not return a title. Please type the title as well and add it again.';
                 else { array_unshift($list, $e); update_option('sap_feed_wechat', $list, false); update_option('sap_feed_wechat_removed', array_values(array_diff($gone, array($url))), false); $note = 'Added: ' . $e['title']; }
             }
@@ -239,9 +243,9 @@ function sap_feed_admin() {
     $st = (array) get_option('sap_feed_status', array());
     echo '<div class="wrap"><h1>Media feed</h1>';
     if ($note !== '') echo '<div class="notice notice-info"><p>' . esc_html($note) . '</p></div>';
-    echo '<h2>Add a WeChat article</h2><p>In WeChat open the published article, choose Copy link and paste it here. Title and cover are read from the article. The newest entry stands first, the page shows six.</p><form method="post">';
+    echo '<h2>Add a WeChat article</h2><p>In WeChat open the published article, choose Copy link and paste it here with its title. The picture is optional: upload it under Media and paste its address. The newest entry stands first, the page shows six.</p><form method="post">';
     wp_nonce_field('sap_media_feed');
-    echo '<p><input type="text" class="large-text" name="sap_url" placeholder="https://mp.weixin.qq.com/s/..." required></p><p><input type="text" class="large-text" name="sap_title" placeholder="Title (only needed if WeChat does not return one)"></p><p><button class="button button-primary" name="sap_do" value="add">Add article</button> <button class="button" name="sap_do" value="check">Check only</button></p></form>';
+    echo '<p><input type="text" class="large-text" name="sap_url" placeholder="https://mp.weixin.qq.com/s/..." required></p><p><input type="text" class="large-text" name="sap_title" placeholder="Title of the article" required></p><p><input type="text" class="large-text" name="sap_image" placeholder="Picture address (optional): https://schmoll-asia.com/wp-content/uploads/..."></p><p><button class="button button-primary" name="sap_do" value="add">Add article</button></p></form>';
     echo '<h2>WeChat articles on the Media page</h2>';
     $list = (array) get_option('sap_feed_wechat', array());
     if (!$list) echo '<p>None yet. Visitors see only the follow code.</p>';
